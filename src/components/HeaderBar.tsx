@@ -1,4 +1,4 @@
-import { ArrowLeft, Languages, ShieldCheck, Sparkles, Type } from 'lucide-react';
+import { Languages, ShieldCheck, Sparkles, Type } from 'lucide-react';
 import { DICTIONARY, type Lang } from '../i18n';
 
 export type AppView = 'studio' | 'text';
@@ -23,17 +23,6 @@ export function HeaderBar({
     <header className="sticky top-0 z-40 border-b border-[#3B2B42] bg-[#18111B]/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-3">
-          <a
-            href="https://lishenghua.com"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden items-center gap-1.5 rounded-full border border-[#3B2B42] bg-[#211725] px-3 py-1.5 text-xs font-medium text-[#CFC4D6] transition-colors hover:border-[#E5A93C] hover:text-[#F4EFE6] sm:inline-flex"
-            title={t.backHome}
-          >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#E5A93C]" />
-            <span>{t.backHome}</span>
-          </a>
-
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#553F60] bg-[#2A1D2F] text-[#E5A93C]">
               <Sparkles className="h-4 w-4" />

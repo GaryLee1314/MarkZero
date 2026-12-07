@@ -30,12 +30,12 @@ export function App() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
           <span>© 2026 MarkZero Studio</span>
           <a
-            href="https://lishenghua.com"
+            href="https://github.com/GaryLee1314/MarkZero"
             target="_blank"
             rel="noreferrer"
             className="text-[#D8ACEE] transition-colors hover:text-[#E5A93C]"
           >
-            Gary // Observatory
+            GitHub
           </a>
         </div>
       </footer>
