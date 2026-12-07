@@ -1,0 +1,45 @@
+{
+  "name": "markzero-studio",
+  "version": "1.0.0",
+  "description": "纯浏览器端侧运行的 AI 去水印与数字隐私去痕工作台（Canvas AI 修补 + Gemini 无损还原 + 二进制元数据剥离 + 文本隐形水印透视）",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GaryLee1314/MarkZero.git"
+  },
+  "keywords": ["watermark-remover", "inpainting", "lama", "onnxruntime-web", "c2pa", "privacy"],
+  "author": "GaryLee1314",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/GaryLee1314/MarkZero/issues"
+  },
+  "homepage": "https://github.com/GaryLee1314/MarkZero#readme",
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.88.0",
+    "onnxruntime-web": "^1.31.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fira-code": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

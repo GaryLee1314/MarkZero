@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/fira-code";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Fira Code Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    --bg-canvas: #18111b;
+    --bg-recessed: #130e16;
+    --bg-surface: #211725;
+    --bg-elevated: #2a1d2f;
+    --border-hairline: #3b2b42;
+    --border-bright: #553f60;
+    --text-ivory: #f4efe6;
+    --text-parchment: #cfc4d6;
+    --text-muted: #9f8ea8;
+    --accent-iris: #894caa;
+    --accent-iris-soft: #d8acee;
+    --accent-amber: #e5a93c;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #130e16;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #3b2b42;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #894caa;
+  }
+}
+
+/* 精装专著实体卡片风格（与个人主站一致） */
+.monograph-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 0 rgba(244, 239, 230, 0.04);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.monograph-card-interactive:hover {
+  border-color: var(--accent-amber);
+  background-color: #261b2b;
+}
+
+/* 精密物理滑块 */
+.zen-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: #3b2b42;
+  outline: none;
+  cursor: pointer;
+}
+
+.zen-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #e5a93c;
+  border: 2px solid #18111b;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.zen-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #f1d08a;
+}
+
+/* 透明棋盘格底图 */
+.checkerboard-bg {
+  background-color: #130e16;
+  background-image:
+    linear-gradient(45deg, #1d1522 25%, transparent 25%),
+    linear-gradient(-45deg, #1d1522 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1d1522 75%),
+    linear-gradient(-45deg, transparent 75%, #1d1522 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
