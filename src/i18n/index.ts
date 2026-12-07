@@ -1,5 +1,5 @@
 /**
- * 中英双语国际化词典，与个人主站双语体验保持一致
+ * 中英双语国际化词典
  */
 
 export type Lang = 'zh' | 'en';
@@ -8,10 +8,8 @@ export const DICTIONARY = {
   zh: {
     brand: 'MarkZero Studio',
     brandSub: '净痕工坊 // 纯端侧去水印与去痕工作台',
-    backHome: '返回系统观测台',
     navStudio: '图像去水印',
     navText: '隐形字符透视',
-    navAbout: '架构与致谢',
     privacyPill: '100% 浏览器本地运算 · 零数据上传',
     tabBrush: '自由涂抹修补',
     tabGemini: 'Gemini 无损专清',
@@ -26,7 +24,7 @@ export const DICTIONARY = {
     sampleComplex: '复杂文字水印图',
     engineLabel: '修复推理引擎',
     engineFast: '极速扩散算法 (Telea · 秒开)',
-    engineLama: 'LaMa ONNX 深度学习 (WebGPU / WASM)',
+    engineLama: 'LaMa ONNX 深度学习 (WASM SIMD 多线程)',
     lamaReady: '模型已就绪',
     lamaCached: '本地已缓存 · 点击激活',
     lamaNeedLoad: '需首次下载 (~198MB · 仅一次)',
@@ -43,7 +41,7 @@ export const DICTIONARY = {
     runGemini: '执行 Gemini 无损还原',
     forceGemini: '未检测到明显水印时仍强制尝试反混合',
     runMetaStrip: '剥离元数据并导出原图',
-    stripOnExport: '导出时自动剥离 EXIF / XMP / C2PA 元数据',
+    exportAutoCleanNote: '导出 PNG 时自动剥离所有 EXIF / XMP / C2PA 元数据',
     compareMode: '对比模式',
     editMode: '涂抹模式',
     beforeLabel: '处理前',
@@ -78,26 +76,19 @@ export const DICTIONARY = {
     textStatSpaces: '异形空格',
     textVisualTitle: '隐形字符透视视图',
     textCleanedTitle: '净化后纯净文本',
-    aboutTitle: '系统架构与开源合规声明',
-    aboutArchTitle: '为什么完全在浏览器运行？',
-    aboutArchBody:
-      '传统去水印工具要么依赖高昂的云端 GPU 服务器，要么需要用户本地安装数 GB 的 Python/CUDA 环境。MarkZero Studio 通过 Web Workers + Canvas 2D + onnxruntime-web + 二进制字节流解析器，把“数学无损还原、端侧 AI 修补、容器元数据脱敏、隐形文本扫描”全部收拢到纯静态前端，实现真正的数据零出域与零后端成本。',
-    aboutCreditsTitle: '开源致谢与许可边界',
-    close: '关闭',
     engineBadgeFast: '引擎: Fast Telea (Worker)',
     engineBadgeGemini: '引擎: Reverse Alpha Blending (无损)',
     engineBadgeMeta: '引擎: Zero-Loss Binary Strip',
     durationLabel: '耗时',
     noMaskWarn: '请先用画笔涂抹或框选需要去除的水印区域',
-    geminiNotDetected: '未在右下角检测到高置信度 Gemini 水印（可勾选“强制尝试”或使用“自由涂抹修补”）。',
+    geminiNotDetected:
+      '未在右下角检测到高置信度 Gemini 水印（可勾选“强制尝试”或使用“自由涂抹修补”）。',
   },
   en: {
     brand: 'MarkZero Studio',
     brandSub: 'Client-Side AI Watermark & Provenance Scrubber',
-    backHome: 'Back to Observatory',
     navStudio: 'Image Studio',
     navText: 'Hidden Text Inspector',
-    navAbout: 'Architecture & Credits',
     privacyPill: '100% In-Browser · Zero Server Upload',
     tabBrush: 'Brush Inpaint',
     tabGemini: 'Gemini Lossless',
@@ -112,7 +103,7 @@ export const DICTIONARY = {
     sampleComplex: 'Text-Overlaid Sample',
     engineLabel: 'Inpainting Engine',
     engineFast: 'Fast Diffusion (Telea · Instant)',
-    engineLama: 'LaMa ONNX Deep Learning (WebGPU / WASM)',
+    engineLama: 'LaMa ONNX Deep Learning (WASM SIMD)',
     lamaReady: 'Model Ready',
     lamaCached: 'Cached in IndexedDB · Click to Init',
     lamaNeedLoad: 'First-time Download (~198MB · Cached)',
@@ -129,7 +120,7 @@ export const DICTIONARY = {
     runGemini: 'Run Lossless Restore',
     forceGemini: 'Force reverse-blend even if confidence is low',
     runMetaStrip: 'Strip Metadata & Export',
-    stripOnExport: 'Also strip EXIF / XMP / C2PA on export',
+    exportAutoCleanNote: 'PNG exports automatically strip EXIF, XMP, and C2PA metadata',
     compareMode: 'Compare View',
     editMode: 'Mask Editor',
     beforeLabel: 'Original',
@@ -164,12 +155,6 @@ export const DICTIONARY = {
     textStatSpaces: 'Exotic Spaces',
     textVisualTitle: 'X-Ray Token Stream',
     textCleanedTitle: 'Sanitized Output',
-    aboutTitle: 'System Architecture & Open-Source Credits',
-    aboutArchTitle: 'Why 100% Client-Side?',
-    aboutArchBody:
-      'Traditional watermark tools either rely on costly cloud GPU APIs or require multi-gigabyte Python/CUDA local setups. MarkZero Studio bundles Web Workers, HTML5 Canvas, onnxruntime-web, and native binary container parsers into a static web app with strict data privacy.',
-    aboutCreditsTitle: 'Open-Source Credits & Licenses',
-    close: 'Close',
     engineBadgeFast: 'Engine: Fast Telea (Worker)',
     engineBadgeGemini: 'Engine: Reverse Alpha Blending (Lossless)',
     engineBadgeMeta: 'Engine: Zero-Loss Binary Strip',
@@ -179,5 +164,3 @@ export const DICTIONARY = {
       'No strong Gemini sparkle watermark found in bottom-right. Enable force mode or use Brush Inpaint.',
   },
 } as const;
-
-export type DictKeys = keyof typeof DICTIONARY.zh;

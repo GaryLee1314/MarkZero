@@ -129,7 +129,6 @@ export function StudioWorkspace({ lang }: StudioWorkspaceProps) {
   const [lamaProgress, setLamaProgress] = useState<LamaLoadProgress | null>(null);
 
   const [forceGemini, setForceGemini] = useState(false);
-  const [stripOnExport, setStripOnExport] = useState(true);
   const [busy, setBusy] = useState(false);
   const [statusText, setStatusText] = useState<string>('');
   const [lastEngineBadge, setLastEngineBadge] = useState<string>('');
@@ -694,7 +693,9 @@ export function StudioWorkspace({ lang }: StudioWorkspaceProps) {
                     <Loader2 className="h-8 w-8 animate-spin text-[#E5A93C]" />
                     <span className="mt-2 font-mono text-xs text-[#F4EFE6]">
                       {lamaProgress && lamaProgress.stage !== 'ready'
-                        ? `${t.lamaDownloading} ${lamaProgress.percent}%`
+                        ? lamaProgress.stage === 'initializing'
+                          ? t.lamaInitializing
+                          : `${t.lamaDownloading} ${lamaProgress.percent}%`
                         : 'Processing...'}
                     </span>
                   </div>
@@ -958,17 +959,12 @@ export function StudioWorkspace({ lang }: StudioWorkspaceProps) {
                 </>
               )}
 
-              {/* 通用导出与重置区 */}
+              {/* 通用导出区 */}
               <div className="space-y-2.5 border-t border-[#3B2B42] pt-4">
-                <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#9F8EA8]">
-                  <input
-                    type="checkbox"
-                    checked={stripOnExport}
-                    onChange={(e) => setStripOnExport(e.target.checked)}
-                    className="accent-[#894CAA]"
-                  />
-                  <span>{t.stripOnExport}</span>
-                </label>
+                <p className="flex items-center gap-1.5 text-[11px] text-[#9F8EA8]">
+                  <Shield className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <span>{t.exportAutoCleanNote}</span>
+                </p>
 
                 <div className="grid grid-cols-2 gap-2">
                   <button
