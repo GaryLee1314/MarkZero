@@ -211,3 +211,239 @@ export function buildDemoWatermarkedText(): string {
     '这段示例文本中隐藏了\u200b零宽空格、\u200c零宽非连字、\u00a0不间断空格以及\u2003异形全角/宽空格\u200b等隐形标记。'
   );
 }
+
+// ==================== 零宽隐形版权水印编码与解码 ====================
+
+const FRAME_BOUNDARY = '\u2063';
+const QUAD_ALPHABET = ['\u200b', '\u200c', '\u200d', '\u2060'] as const;
+const QUAD_INDEX_MAP: Record<string, number> = {
+  '\u200b': 0,
+  '\u200c': 1,
+  '\u200d': 2,
+  '\u2060': 3,
+};
+
+export type EmbedWatermarkMode = 'dispersed' | 'single';
+
+export interface EmbedWatermarkResult {
+  watermarkedText: string;
+  signature: string;
+  copiesInserted: number;
+  hiddenCharsAdded: number;
+  protectedBlocksSkipped: number;
+}
+
+export interface DecodedWatermarkResult {
+  found: boolean;
+  signatures: Array<{ signature: string; occurrences: number }>;
+  totalValidFrames: number;
+}
+
+/** 计算简单 8 位校验和，避免随机零宽干扰字符被误解码为乱码 */
+function computeChecksum8(bytes: Uint8Array): number {
+  let hash = 0x5a;
+  for (let i = 0; i < bytes.length; i++) {
+    hash = ((hash ^ bytes[i]) * 31 + 17) & 0xff;
+  }
+  return hash;
+}
+
+/** 将版权署名编码为四进制零宽字符串帧 */
+function encodeSignatureFrame(signature: string): string {
+  const raw = new TextEncoder().encode(signature);
+  const payload = raw.length > 250 ? raw.subarray(0, 250) : raw;
+  const packet = new Uint8Array(2 + payload.length);
+  packet[0] = payload.length;
+  packet.set(payload, 1);
+  packet[packet.length - 1] = computeChecksum8(payload);
+
+  let body = '';
+  for (let i = 0; i < packet.length; i++) {
+    const b = packet[i];
+    body +=
+      QUAD_ALPHABET[(b >> 6) & 0x03] +
+      QUAD_ALPHABET[(b >> 4) & 0x03] +
+      QUAD_ALPHABET[(b >> 2) & 0x03] +
+      QUAD_ALPHABET[b & 0x03];
+  }
+  return FRAME_BOUNDARY + body + FRAME_BOUNDARY;
+}
+
+/** 扫描文本中受保护区间（Markdown 代码块、行内代码与 URL），绝不向其中注入零宽字符 */
+function findProtectedRanges(text: string): {
+  ranges: Array<[number, number]>;
+  codeBlockCount: number;
+} {
+  const ranges: Array<[number, number]> = [];
+  let codeBlockCount = 0;
+  const pattern = /```[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s)>\]"']+/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    ranges.push([match.index, match.index + match[0].length]);
+    if (match[0].startsWith('`')) {
+      codeBlockCount++;
+    }
+  }
+  return { ranges, codeBlockCount };
+}
+
+function isInsideProtectedRange(index: number, ranges: Array<[number, number]>): boolean {
+  for (let i = 0; i < ranges.length; i++) {
+    if (index > ranges[i][0] && index < ranges[i][1]) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 向正文中嵌入肉眼不可见的版权水印字符
+ * - 默认采用多段分散冗余模式，防止他人仅摘抄其中某一段时丢失标记；
+ * - 自动避开 Markdown 代码块、行内代码及 URL，确保技术文章复制代码不报错。
+ */
+export function embedInvisibleWatermark(
+  plainText: string,
+  signature: string,
+  mode: EmbedWatermarkMode = 'dispersed',
+): EmbedWatermarkResult {
+  const trimmedSig = signature.trim();
+  if (!plainText || !trimmedSig) {
+    return {
+      watermarkedText: plainText,
+      signature: trimmedSig,
+      copiesInserted: 0,
+      hiddenCharsAdded: 0,
+      protectedBlocksSkipped: 0,
+    };
+  }
+
+  // 先清除已有零宽字符，避免旧水印和本次新水印帧边界互相污染
+  const cleanSource = inspectAndCleanText(plainText, { normalizeSpaces: false }).cleanedText;
+  const frame = encodeSignatureFrame(trimmedSig);
+  const { ranges, codeBlockCount } = findProtectedRanges(cleanSource);
+
+  // 收集安全插入点（非空白可见字符之后且不在受保护代码块/URL 内）
+  const safeSlots: number[] = [];
+  for (let i = 0; i < cleanSource.length; i++) {
+    const ch = cleanSource[i];
+    if (/\s/.test(ch)) continue;
+    const insertAt = i + 1;
+    if (!isInsideProtectedRange(insertAt, ranges)) {
+      safeSlots.push(insertAt);
+    }
+  }
+
+  if (safeSlots.length === 0) {
+    // 若整段文本皆为代码块或空白，直接附加在末尾（不破坏代码内部）
+    return {
+      watermarkedText: cleanSource + frame,
+      signature: trimmedSig,
+      copiesInserted: 1,
+      hiddenCharsAdded: frame.length,
+      protectedBlocksSkipped: codeBlockCount,
+    };
+  }
+
+  const chosenSlots: number[] = [];
+  if (mode === 'single' || safeSlots.length < 24) {
+    chosenSlots.push(safeSlots[Math.min(safeSlots.length - 1, Math.floor(safeSlots.length * 0.25))]);
+  } else {
+    // 按正文规模均匀嵌入 2~5 份完整冗余副本，覆盖不同段落
+    const targetCopies = Math.min(5, Math.max(2, Math.floor(safeSlots.length / 60)));
+    for (let k = 0; k < targetCopies; k++) {
+      const idx = Math.floor(((k + 0.5) / targetCopies) * safeSlots.length);
+      const pos = safeSlots[idx];
+      if (!chosenSlots.includes(pos)) {
+        chosenSlots.push(pos);
+      }
+    }
+  }
+
+  chosenSlots.sort((a, b) => a - b);
+  let output = '';
+  let last = 0;
+  for (const slot of chosenSlots) {
+    output += cleanSource.slice(last, slot) + frame;
+    last = slot;
+  }
+  output += cleanSource.slice(last);
+
+  return {
+    watermarkedText: output,
+    signature: trimmedSig,
+    copiesInserted: chosenSlots.length,
+    hiddenCharsAdded: chosenSlots.length * frame.length,
+    protectedBlocksSkipped: codeBlockCount,
+  };
+}
+
+/** 从任意文本（含部分摘抄的片段）中解码并校验隐藏的零宽版权署名 */
+export function decodeInvisibleWatermarks(input: string): DecodedWatermarkResult {
+  if (!input.includes(FRAME_BOUNDARY)) {
+    return { found: false, signatures: [], totalValidFrames: 0 };
+  }
+
+  const parts = input.split(FRAME_BOUNDARY);
+  const sigCount = new Map<string, number>();
+  let totalValidFrames = 0;
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+
+  // 成对定界符之间的区域才可能是有效编码帧
+  for (let i = 1; i < parts.length - 1; i++) {
+    const rawSegment = parts[i];
+    if (!rawSegment) continue;
+
+    // 过滤出四进制零宽字母表，任何杂入正常正文字符的残片直接跳过
+    const digits: number[] = [];
+    let validQuadStream = true;
+    for (const ch of rawSegment) {
+      if (ch in QUAD_INDEX_MAP) {
+        digits.push(QUAD_INDEX_MAP[ch]);
+      } else {
+        validQuadStream = false;
+        break;
+      }
+    }
+
+    if (!validQuadStream || digits.length < 12 || digits.length % 4 !== 0) {
+      continue;
+    }
+
+    const bytes = new Uint8Array(digits.length / 4);
+    for (let b = 0; b < bytes.length; b++) {
+      const q = b * 4;
+      bytes[b] = (digits[q] << 6) | (digits[q + 1] << 4) | (digits[q + 2] << 2) | digits[q + 3];
+    }
+
+    const expectedLen = bytes[0];
+    if (expectedLen === 0 || bytes.length !== expectedLen + 2) {
+      continue;
+    }
+
+    const payload = bytes.subarray(1, 1 + expectedLen);
+    const checksum = bytes[bytes.length - 1];
+    if (computeChecksum8(payload) !== checksum) {
+      continue;
+    }
+
+    try {
+      const sig = decoder.decode(payload);
+      if (sig) {
+        totalValidFrames++;
+        sigCount.set(sig, (sigCount.get(sig) ?? 0) + 1);
+      }
+    } catch {
+      // 忽略无效 UTF-8
+    }
+  }
+
+  const signatures = Array.from(sigCount.entries())
+    .map(([signature, occurrences]) => ({ signature, occurrences }))
+    .sort((a, b) => b.occurrences - a.occurrences);
+
+  return {
+    found: signatures.length > 0,
+    signatures,
+    totalValidFrames,
+  };
+}

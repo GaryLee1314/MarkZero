@@ -12,7 +12,12 @@ import {
   inspectImageMetadata,
   stripImageMetadata,
 } from '../privacy/imageMeta';
-import { buildDemoWatermarkedText, inspectAndCleanText } from '../privacy/textUnicode';
+import {
+  buildDemoWatermarkedText,
+  decodeInvisibleWatermarks,
+  embedInvisibleWatermark,
+  inspectAndCleanText,
+} from '../privacy/textUnicode';
 
 // 在 Node 测试环境下补充 ImageData Polyfill
 if (typeof globalThis.ImageData === 'undefined') {
@@ -159,5 +164,27 @@ describe('Layer A 隐形文本水印扫描与清洗', () => {
     expect(report.cleanedText).not.toContain('\u00a0');
     expect(report.cleanedText).not.toContain('\u2003');
     expect(inspectAndCleanText(report.cleanedText).hiddenCount).toBe(0);
+  });
+
+  it('能够向文章多段嵌入隐形版权署名、避开代码块并在局部摘抄后完整解码', () => {
+    const prose =
+      '第一段介绍前端隐形水印的实现逻辑与抗裁剪策略，确保即使用户只复制其中一小段也能溯源。' +
+      '\n\n```ts\nconst safe = "do_not_corrupt_code";\n```\n\n' +
+      '第二段继续说明为什么需要避免污染 Markdown 代码块与链接 https://lishenghua.com 防止执行出错。';
+
+    const embedded = embedInvisibleWatermark(prose, '© GaryLee1314', 'dispersed');
+    expect(embedded.copiesInserted).toBeGreaterThanOrEqual(2);
+    expect(embedded.protectedBlocksSkipped).toBe(1);
+    // 确认代码块内部未掺入任何零宽字符
+    expect(embedded.watermarkedText).toContain('```ts\nconst safe = "do_not_corrupt_code";\n```');
+    // 确认可见文本内容与原文完全一致
+    const cleaned = inspectAndCleanText(embedded.watermarkedText, { normalizeSpaces: false }).cleanedText;
+    expect(cleaned).toBe(prose);
+
+    // 即使只截取前半段抄袭，依然能完整解码出原始版权署名
+    const excerpt = embedded.watermarkedText.slice(0, Math.floor(embedded.watermarkedText.length * 0.55));
+    const decoded = decodeInvisibleWatermarks(excerpt);
+    expect(decoded.found).toBe(true);
+    expect(decoded.signatures[0].signature).toBe('© GaryLee1314');
   });
 });
