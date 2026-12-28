@@ -187,4 +187,16 @@ describe('Layer A 隐形文本水印扫描与清洗', () => {
     expect(decoded.found).toBe(true);
     expect(decoded.signatures[0].signature).toBe('© GaryLee1314');
   });
+
+  it('能够对极短无标点中文文本单处嵌入并完整解码', () => {
+    const shortText = '的公使馆升格';
+    const embedded = embedInvisibleWatermark(shortText, '© GaryLee1314', 'single');
+    expect(embedded.copiesInserted).toBe(1);
+    expect(embedded.hiddenCharsAdded).toBeGreaterThan(0);
+    expect(embedded.watermarkedText.length).toBeGreaterThan(shortText.length);
+
+    const decoded = decodeInvisibleWatermarks(embedded.watermarkedText);
+    expect(decoded.found).toBe(true);
+    expect(decoded.signatures[0].signature).toBe('© GaryLee1314');
+  });
 });

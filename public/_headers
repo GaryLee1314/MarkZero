@@ -8,6 +8,12 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
 
+# 入口 HTML 禁止强缓存，避免发版后旧页面引用失效的资源指纹
+/
+  Cache-Control: no-cache, must-revalidate
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
 # Vite 指纹静态资源长期缓存
 /assets/*
   Cache-Control: public, max-age=31556952, immutable
